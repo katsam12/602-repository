@@ -1,0 +1,197 @@
+---
+title: "Problem Set 5"
+output: pdf_document
+date: "2025-12-03"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+setwd("C:/Users/katel/OneDrive/Documents/GitHub/602-repository")
+```
+
+# Part 1
+Y = beta_0 + beta_1 mult.X + beta_2 mult.Z + error
+Z effects both X and Y
+```{r}
+library(dplyr)
+set.seed(222)
+n = 1000
+Z = rnorm(n) #creating a confounder
+X = Z + rnorm (n) #treatment variable
+error = rnorm(n)
+Y =  5 + (2*X) + (.6*Z) + error #creating a treatment variable 
+modeldata = data.frame( Y = Y, X = X, Z = Z)
+model = lm(Y ~ X + Z)
+summary(model)
+```
+
+### part a
+running the simulation 100 times
+```{r}
+number_simulations_1 = 100
+beta1_est = numeric(number_simulations_1) 
+for ( i in 1:number_simulations_1) {
+  Z = rnorm(n)
+  X = Z + rnorm(n)
+  error = rnorm(n)
+  Y = 5 + (2*X) + (.6*Z) + error
+  clt_data = data.frame( Y = Y, X = X, Z = Z)
+  clt_model = lm(Y ~ X + Z, data = clt_data)
+  beta1_est[i] = coef(clt_model)[2]
+}
+hist(beta1_est, breaks = 30, main = "Distribution of Estimated Beta1, 100sim", xlab = "Estimated Beta1", col = "pink", border = "white")
+lines(density(beta1_est), col = "blue", lwd = 2)
+```
+the distribution of beta1 does not appear to be a normal distribution
+
+
+running the simulation 1000 times
+
+```{r}
+number_simulations_2 = 1000
+beta1_est = numeric(number_simulations_2) 
+for ( i in 1:number_simulations_2) {
+  Z = rnorm(n)
+  X = Z + rnorm(n)
+  error = rnorm(n)
+  Y = 5 + (2*X) + (.6*Z) + error
+  clt_data = data.frame( Y = Y, X = X, Z = Z)
+  clt_model = lm(Y ~ X + Z, data = clt_data)
+  beta1_est[i] = coef(clt_model)[2]
+}
+hist(beta1_est, breaks = 30, main = "Distribution of Estimated Beta1, 1000sim", xlab = "Estimated Beta1", col = "pink", border = "white")
+lines(density(beta1_est), col = "blue", lwd = 2)
+```
+The distribution of coeficients is now closer to a normal distribution
+
+now running the simulation ten thousand times
+```{r}
+#running 10000 times
+number_simulations_3 = 10000
+beta1_est = numeric(number_simulations_3) 
+for ( i in 1:number_simulations_3) {
+  Z = rnorm(n)
+  X = Z + rnorm(n)
+  error = rnorm(n)
+  Y = 5 + (2*X) + (.6*Z) + error
+  clt_data = data.frame( Y = Y, X = X, Z = Z)
+  clt_model = lm(Y ~ X + Z, data = clt_data)
+  beta1_est[i] = coef(clt_model)[2]
+}
+hist(beta1_est, breaks = 30, main = "Distribution of Estimated Beta1, 10000sim", xlab = "Estimated Beta1", col = "pink", border = "white")
+lines(density(beta1_est), col = "blue", lwd = 2)
+```
+as the number of simulations increased, the coefficient's distribution became closer to a normal distribution
+
+### part b
+
+```{r}
+B = 1000
+n = nrow(modeldata)
+boot_coef = numeric(B)
+
+for (i in 1:B) {
+  #resampling data with replacement
+  indices = sample(1:n, size = n, replace = TRUE) 
+  boot_sample = modeldata[indices, ]
+  bootmodel = lm(Y ~ X + Z, data = boot_sample) #calc stat for each sample
+  boot_coef[i] = coef(bootmodel)["X"] #storing
+}
+
+boot_sd = sd(boot_coef) #calculating standard deviation
+
+```
+
+
+### part c
+
+repeating part a
+running the simulation 100 times
+```{r}
+number_simulations_1 = 100
+n = 1000
+beta1_est = numeric(number_simulations_1) 
+for ( i in 1:number_simulations_1) {
+  Z = rnorm(n)
+  X = Z + rnorm(n)
+  error = rnorm(n)
+  Y = 5 + (2*X) + (.6*Z) + error
+  clt_data = data.frame( Y = Y, X = X)
+  clt_model = lm(Y ~ X , data = clt_data)
+  beta1_est[i] = coef(clt_model)[2]
+}
+hist(beta1_est, breaks = 30, main = "Distribution of Estimated Beta1, 100sim", xlab = "Estimated Beta1", col = "lightblue", border = "white")
+lines(density(beta1_est), col = "maroon", lwd = 2)
+mean(beta1_est) #mean is ~ 2.3
+```
+
+running the simulation 1000 times
+```{r}
+number_simulations_2 = 1000
+beta1_est = numeric(number_simulations_2) 
+for ( i in 1:number_simulations_2) {
+  Z = rnorm(n)
+  X = Z + rnorm(n)
+  error = rnorm(n)
+  Y = 5 + (2*X) + (.6*Z) + error
+  clt_data = data.frame( Y = Y, X = X)
+  clt_model = lm(Y ~ X , data = clt_data)
+  beta1_est[i] = coef(clt_model)[2]
+}
+hist(beta1_est, breaks = 30, main = "Distribution of Estimated Beta1, 1000sim", xlab = "Estimated Beta1", col = "lightblue", border = "white")
+lines(density(beta1_est), col = "maroon", lwd = 2)
+mean(beta1_est) #the mean is ~ 2.3
+```
+
+running the simulation 10000 times
+```{r}
+number_simulations_3 = 10000
+beta1_est = numeric(number_simulations_3) 
+for ( i in 1:number_simulations_3) {
+  Z = rnorm(n)
+  X = Z + rnorm(n)
+  error = rnorm(n)
+  Y = 5 + (2*X) + (.6*Z) + error
+  clt_data = data.frame( Y = Y, X = X)
+  clt_model = lm(Y ~ X , data = clt_data)
+  beta1_est[i] = coef(clt_model)[2]
+}
+hist(beta1_est, breaks = 30, main = "Distribution of Estimated Beta1, 10000sim", xlab = "Estimated Beta1", col = "lightblue", border = "white")
+lines(density(beta1_est), col = "maroon", lwd = 2)
+mean(beta1_est) #mean is ~2.3
+```
+The results for part c differ from part a in that, even when increasing the number of observations I do not get closer to the true beta1 value (which is 2). The estimated Beta1 value in part c stays around 2.3. These results imply that statistical tests based on a coefficient's sampling distribution do not get closer to the true value of the coefficient if the model itself is biased, and does not directly reveal that bias.
+
+#Part 2
+
+```{r}
+data_set = read.csv("C:/Users/katel/OneDrive/Documents/GitHub/pols_602/data/STAR.csv")
+```
+
+###part a
+research question: how does class size impact likelihood of graduation?
+control = regular class size
+treatment = small class size
+H0: mean(control) = mean(treatment)
+H1: mean(control) < mean(treatment)
+using a t-test as I do not know if the distribution will be normal, and my level of test is .95
+```{r}
+library(dplyr)
+control = filter(data_set, classtype == "regular")
+treatment = filter(data_set, classtype == "small")
+
+two_tailed = t.test(treatment$graduated, control$graduated, mu = 0, alternative = "two.sided", conf.level = 0.95)
+print(two_tailed)
+```
+The means between the control and the treatment group have a < .01 difference. As the t-statistic is close to zero and the p-value is large, the very small difference in outcomes between the control and treatment groups is not statistically significant. 
+
+###part b
+```{r}
+data_set$binary = ifelse(data_set$classtype == "small", 1, 0)
+class_model = lm(data_set$graduated ~ data_set$binary)
+summary(class_model)
+```
+the regression and the t-test created nearly identical results - both have resulted in the same t-value and the same p-value. Both of these values imply that there is no difference in the results between the treatment group and the control group. Fitting a linear model resulted in a very small coefficient (~0.007), and the standard error was nearly twice the magnitude (~0.018). This also implies that there is no difference in graduation rates of small class sizes compared to regular class sizes. 
