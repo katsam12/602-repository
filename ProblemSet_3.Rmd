@@ -1,0 +1,112 @@
+---
+title: "Problem Set 3"
+output: html_document
+date: "2025-12-02"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+setwd("C:/Users/katel/OneDrive/Documents/GitHub/602-repository")
+```
+
+Part 1
+
+Question 1:
+The authors' research goal was to compare two competing hypotheses (grievance and insurgency) on why civil wars occur in certain nations by comparing the relationship between several variables associated with each theory and the likelihood of civil conflict. The authors also sought to support their theory on that nations with conditions that favor insurgency are at higher risk of civil war. The authors do not make these goals very clear. 
+
+Question 2:
+The authors have multiple estimands in their paper, as they are comparing elements of two different theories of why civil conflicts occur. Their theoretical estimands are as follows: increased diversity in a state should be associated with a higher risk of civil war (and that this should increase alongside economic modernization), nations with an ethnic majority and a significant ethnic minority should have a higher risk of civil conflict (and the author includes ethnic civil war as well), greater economic inequality within a nation creates grievances that lead to higher risk of civil war, states with greater overall capabilities and infrastruture will be less likely to have civil war, nations where the rebels are more likely to be able to hide are more likely to have civil war, along with a couple other theoretical estimands. The authors do tie each theoretical estimand to its respective impiricle estimand. However,  the overall theoretical estimand is that factors that favor insurgency will be the strongest predictor of civil war. 
+
+
+Question 3:
+The authors do effective connect the overall theoretical estimand to the empirical estimand. The authors, as discussed in the previous question, dissect the overall theoretical estimand into several estimands. Each treatment variable associated with an estimand is then quantified (for example, the authors represents the insurgents relative strength/weakness compared to the state government as the per capita income in that nation, as that proxies the state's overall capabilities as well as how developed a nation is) and regressed, holding all else equal. The authors then compared the relationships associated with each variable to measure their estimand. 
+
+Question 4:
+Given that the authors sought to show that factors that favor insurgency are a better predictor of civil war compared to "grievance" mechanisms, the chosen identification strategy supported the authors claims. The authors dissected several elements of each theory, then ran regressions on each element in regards to its relationship to the prevalence of civil war. The overall regression results show more support for the factors associated with insurgency than the factors associated with the grievance explanation. I do believe that the model does credibly measure the underlying causes of civil conflict. The authors take care to explain the data generating processes associated with each estimand, and the depth of analysis in regards to each competing theory generates a significant amount of credibility.
+
+Question 5: 
+This research informs our understanding of civil conflicts. The authors create strong support for their assertion that future research on civil war should focus on an insurgency-related factors as compared to "grievance"/ethnic- related factors. Additionally, the authors refute that there is a significant increase in civil wars after the end of the cold war. This also shapes our understanding of civil conflicts, both in academia and in policy-making. 
+
+Part 2
+
+Question 1:
+```{r Question 1}
+library(dplyr)
+library(ggplot2)
+thermometer = read.csv("C:/Users/katel/OneDrive/Documents/GitHub/pols_602/data/thermometers.csv")
+thermometer$age = 2017 - thermometer$birth_year
+```
+
+Question 2:
+
+```{r Question 2}
+#for all observations
+central_tendency_thermImm = mean(thermometer$ft_immig)
+spread_thermImm = sd(thermometer$ft_immig)
+#for highschool
+highschool = thermometer %>% filter( educ == "High school graduate")
+central_tendency_1 = mean(highschool$ft_immig)
+spread_1 = sd(highschool$ft_immig)
+#for some college
+some_college = thermometer %>% filter( educ == "Some college")
+central_tendency_2 = mean(some_college$ft_immig)
+spread_2 = sd(some_college$ft_immig)
+#for 2 year
+two_year = thermometer %>% filter( educ == "2-year")
+central_tendency_3 = mean(two_year$ft_immig)
+spread_3 = sd(two_year$ft_immig)
+#for 4 year college
+four_year = thermometer %>% filter( educ == "4-year")
+central_tendency_4 = mean(four_year$ft_immig)
+spread_4 = sd(four_year$ft_immig)
+# for post-grad
+post_grad = thermometer %>% filter( educ == "Post-grad")
+central_tendency_4 = mean(post_grad$ft_immig)
+spread_4 = sd(post_grad$ft_immig)
+#plot
+p1 = thermometer %>%
+ggplot(aes(x = age, y = ft_immig)) +
+geom_point(size = 1, alpha = 0.5) + xlim(18, 90) + ylim(0, 110) +
+geom_smooth(method = 'lm', se = FALSE) +
+labs(title = "Immigration")
+
+p1
+```
+
+Question 3:
+```{r Question 3}
+lm( thermometer$ft_immig ~ thermometer$educ)
+```
+
+Question 4:
+```{r}
+party_df = thermometer %>%
+  filter(party_id == "Republican" | party_id == "Democrat")
+party_df$binary_id = ifelse(party_df$party_id == "Republican", 1, 0)
+```
+
+Question 5:
+```{r}
+predict = lm( party_df$binary_id ~ party_df$ft_evang + party_df$age )
+summary(predict)
+```
+especially after the 2016 election, the republican party has had a substantial base of evangelicals. I included age into my model as age is positively correlated to both holding more conservative values as well as identifying as evangelical. 
+
+Question 6:
+the coefficients represent the change in probability of a respondent identifying as a republican in respect to a one point increase in the treatment variable, while holding the other variable constant. The probability of the respondent identifying as a Republican increases by .0076 for every 1 point increase in the respondent's feeling thermometer toward Evangelicals, while holding the respondent's age constant.
+
+
+Question 7:
+```{r}
+p2 = party_df %>%
+ggplot(aes(x = ft_evang, y = binary_id)) +
+geom_point(size = 1, alpha = 0.5) + xlim(0, 110) + ylim(-0.25, 1.25) +
+geom_smooth(method = 'lm', se = FALSE) +
+labs(title = "Model")
+
+p2
+```
+while there is a line of best fit between the two varibles that appears to show a positive relationship between the two variables, there does not appear to be a substantial difference in the values of the feeling thermometer in regards to evangelism and party affiliation.
