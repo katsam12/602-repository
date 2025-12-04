@@ -1,0 +1,88 @@
+---
+title: "Problem Set 4"
+output: pdf_document
+date: "2025-12-02"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+setwd("C:/Users/katel/OneDrive/Documents/GitHub/602-repository")
+```
+
+part 1
+
+question 1:
+Colliders are variables that are caused by both the treatment variable and the effect variable that we want to measure. Confounders are variables that cause both the treatment and the effect variable. In your models you have to control for confounding variables - holding them constant in your regression. For coliders, you have to ensure that the sample that you are using in your data is not defined by the collidor variable - for example, measuring how acting talent and attractiveness are connected using a sample of movie stars.
+
+question 2:
+Conditioning on the collider creates bias as it creates a sample that is already predisposed to have traits that correlate to both the treatment (X) and effect (Y) variables, which makes it appear that X and Y have a relationship. This appearance of a relationship can be misleading, as it does not generalize out to the total population. 
+
+question 3:
+Statistical summaries or correlations can not show the difference  between colliders, confounders, mediators, and M-bias. Each one of these requires different approaches and cannot just be "controlled" for without creating bias. Two variables can have a strong correlation and strong statistical summaries, but have no causal relationship with one another. 
+
+question 4:
+A "kitchen sink" model is a multi-regression procedure where the researcher includes all available variables into their model, "followed by some form of automated or manual variable selection strategy based on p values or a model-based information criterion" (Kuhle et. al. 2023). The inclusion of variables is not done in regards to how these variables would actually relate to the model itself, which leads to the possiblity of increased bias while also decreasing the p-value. 
+
+question 5:
+"backdoor paths" are non-causal relationships between the two variables of interest. Multiple-Regression allows to adjust for a 3rd variable that is causing that non-causal relationship, therefore "closing the back-door path". 
+
+part 2
+
+```{r creating DAG}
+library(modelsummary)
+library(dplyr)
+library(dagitty)
+library(ggdag)
+set.seed(111)
+dag = dagify(
+  X ~ W + C,
+  M ~ X,
+  Y ~ M + C + Z,
+  L ~ X + Y
+)
+ggdag(dag) 
+n = 2000
+Z = rnorm(n) #independent variable that will effect the outcome variable
+W = rnorm(n) #independent variable that will effect the treatment variable
+C = rnorm(n) #confounder
+X = W + C + rnorm(n) #treatment variable
+M = X + rnorm(n) #mediator
+Y = M + C + Z + rnorm(n) #outcome variable
+L = X + Y + rnorm(n) #Collider
+
+```
+question 1:
+In order to recover the direct effect of the treatment variable on the outcome variable, I have to control for both the mediator (M) and the confounder (C)
+```{r question 1}
+direct_effect = lm(Y ~ X + M + C )
+summary(direct_effect) 
+```
+question 2: 
+in order to recover the total effect of the treatment variable on the outcome variable, I have to control for the confounder variable
+```{r question 2}
+total_effects = lm(Y ~ X + C)
+summary(total_effects)
+```
+question 3:
+```{r controlling for the collider}
+contr_collide = lm(Y ~ X + L)
+summary(contr_collide)
+```
+controlling for the collider resulted in a negative coefficient with a smaller magnitude than the coefficient that I calculated for total effect. The magnitude was similar to the coefficient calculated for direct effect, but with a different direction.
+```{r controlling for the exogeneous independent variable}
+contr_exo = lm( Y ~ X + Z)
+summary(contr_exo)
+```
+Controlling for the exogeneous independent variable created the largest coefficient compared to direct and total effect as well as controlling for the collider, but was smaller than the coefficient calculated for controlling the intrument
+```{r controlling for the instrument}
+contr_treat = lm( Y ~ X + W)
+summary(contr_treat)
+```
+controlling for the instrument created the largest coefficient. 
+
+question 4:
+According to the simulation results and the reading, the best way to decide which variables to include in the model is to have solid knowledge of the causal effects of the subject matter in order to know how different variables interact. In the simulation, controlling for different variables in the model created widely different coeficients, so if I wear to control for variables without knowing their connection to the relationship of interest, I would likely get an inaccurate/biased regression model. 
+
